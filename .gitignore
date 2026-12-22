@@ -20,7 +20,6 @@ bin/
 out/
 nacos-config
 
-# 本地文档（不纳入版本控制）
 /Build.md
 /TEST_PLAN.md
 /JMETER_STRESS_TEST_TUTORIAL.md
