@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+.vite/
+.idea/
+*.iml
+*.log
+logs/
+.env.local
+.env.*.local
+*.local
