@@ -63,7 +63,7 @@ public class OrderTimeoutRabbitConfig {
     /** 将延迟队列绑定到延迟交换机：binding key=`#`（匹配任意 routing key），兼容 StreamBridge 默认 routing key=destination */
     @Bean
     public Binding delayQueueBinding(@Qualifier("orderTimeoutDelayQueue") Queue orderTimeoutDelayQueue,
-                                     TopicExchange orderTimeoutDelayExchange) {
+                                     @Qualifier("orderTimeoutDelayExchange") TopicExchange orderTimeoutDelayExchange) {
         return BindingBuilder.bind(orderTimeoutDelayQueue)
                 .to(orderTimeoutDelayExchange)
                 .with("#");
@@ -72,7 +72,7 @@ public class OrderTimeoutRabbitConfig {
     /** 将业务队列绑定到业务交换机：binding key=`#`，兼容 Stream 自动声明与 DLX 转发的任意 routing key */
     @Bean
     public Binding bizQueueBinding(@Qualifier("orderTimeoutBizQueue") Queue orderTimeoutBizQueue,
-                                   TopicExchange orderTimeoutExchange) {
+                                   @Qualifier("orderTimeoutExchange") TopicExchange orderTimeoutExchange) {
         return BindingBuilder.bind(orderTimeoutBizQueue)
                 .to(orderTimeoutExchange)
                 .with("#");

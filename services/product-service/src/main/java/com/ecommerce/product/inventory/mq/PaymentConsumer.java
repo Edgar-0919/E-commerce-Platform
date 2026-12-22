@@ -8,10 +8,14 @@ import com.ecommerce.product.mapper.ProductMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +23,8 @@ import java.util.function.Consumer;
 
 /**
  * 库存消息消费者 — 接收支付成功事件，触发库存扣减和销量递增
+ * <p>
+ * 修复说明：使用 SCAN 命令替代 KEYS 命令扫描 lock key，避免生产环境 Redis 阻塞。
  */
 @Slf4j
 @Component
@@ -41,10 +47,10 @@ public class PaymentConsumer {
                 return;
             }
 
-            // 扫描 Redis 中该订单的所有锁定量 key: stock:lock:{orderId}:*
+            // 使用 SCAN 命令扫描 Redis 中该订单的所有锁定量 key: stock:lock:{orderId}:*
             String lockKeyPattern = RedisKeyConstants.STOCK_LOCK_PREFIX + orderId + ":*";
-            Set<String> lockKeys = redisTemplate.keys(lockKeyPattern);
-            if (lockKeys == null || lockKeys.isEmpty()) {
+            Set<String> lockKeys = scanKeys(lockKeyPattern);
+            if (lockKeys.isEmpty()) {
                 log.warn("未找到订单锁定量记录, 可能已被处理: orderId={}", orderId);
                 return;
             }
@@ -110,6 +116,27 @@ public class PaymentConsumer {
         } catch (Exception e) {
             log.error("销量更新失败(不影响主流程): orderId={}, error={}", orderId, e.getMessage());
         }
+    }
+
+    /**
+     * 使用 SCAN 命令安全地扫描匹配的 key（替代 KEYS 命令）。
+     * <p>
+     * 修复说明：KEYS 命令是 O(N) 全量扫描，在生产环境会阻塞 Redis 单线程。
+     * SCAN 是游标迭代，非阻塞。此方法用于 PaymentConsumer 和 syncStockToRedis。
+     */
+    private Set<String> scanKeys(String pattern) {
+        return redisTemplate.execute((RedisCallback<Set<String>>) connection -> {
+            Set<String> keys = new HashSet<>();
+            try (Cursor<byte[]> cursor = connection.keyCommands().scan(
+                    ScanOptions.scanOptions().match(pattern).count(100).build())) {
+                while (cursor.hasNext()) {
+                    keys.add(new String(cursor.next()));
+                }
+            } catch (Exception e) {
+                log.error("SCAN keys失败: pattern={}", pattern, e);
+            }
+            return keys;
+        });
     }
 
     private Long toLong(Object obj) {

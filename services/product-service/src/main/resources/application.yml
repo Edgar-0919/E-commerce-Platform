@@ -19,7 +19,7 @@ spring:
             refresh: true
     stream:
       function:
-        definition: paymentSuccess;refundSuccess
+        definition: paymentSuccess;refundSuccess;inventoryLocked
       bindings:
         paymentSuccess-in-0:
           destination: payment-success
@@ -31,6 +31,14 @@ spring:
           group: ${spring.application.name}-group
           consumer:
             max-attempts: 3
+        inventoryLocked-in-0:
+          destination: inventory-locked
+          group: ${spring.application.name}-group
+          consumer:
+            max-attempts: 3
+        inventoryLocked-out-0:
+          destination: inventory-locked
+          content-type: application/json
       rabbit:
         bindings:
           paymentSuccess-in-0:
@@ -38,6 +46,10 @@ spring:
               auto-bind-dlq: true
               republish-to-dlq: true
           refundSuccess-in-0:
+            consumer:
+              auto-bind-dlq: true
+              republish-to-dlq: true
+          inventoryLocked-in-0:
             consumer:
               auto-bind-dlq: true
               republish-to-dlq: true

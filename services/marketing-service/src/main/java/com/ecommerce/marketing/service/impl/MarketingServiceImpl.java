@@ -44,17 +44,13 @@ public class MarketingServiceImpl implements MarketingService {
                 .apply("issued_count < total_count"));
     }
 
-    // 领券：校验模板有效性 → 检查库存 → 检查每人限领数量 → 扣减模板库存 → 插入用户券
-    // 注意：并发领券时模板库存（issued_count）存在超发风险，生产环境应使用 Redis 原子扣减
+    // 领券：校验模板有效性 → 检查每人限领数量 → 原子扣减模板库存 → 插入用户券
     @Override
     @Transactional
     public void receiveCoupon(Long userId, Long templateId) {
         CouponTemplate template = couponTemplateMapper.selectById(templateId);
         if (template == null || template.getStatus() == 0) {
             throw new BusinessException(ResultCodeEnum.COUPON_NOT_AVAILABLE);
-        }
-        if (template.getIssuedCount() >= template.getTotalCount()) {
-            throw new BusinessException(ResultCodeEnum.COUPON_STOCK_INSUFFICIENT);
         }
 
         // Check per-user limit
@@ -65,8 +61,12 @@ public class MarketingServiceImpl implements MarketingService {
             throw new BusinessException(ResultCodeEnum.COUPON_NOT_AVAILABLE.getCode(), "已达到每人限领数量");
         }
 
-        template.setIssuedCount(template.getIssuedCount() + 1);
-        couponTemplateMapper.updateById(template);
+        // 原子扣减库存（issued_count + 1 WHERE issued_count < total_count）
+        // 靠影响行数判断是否超发，替代之前「读-改-写」的竞态写法
+        int updated = couponTemplateMapper.decrementStock(templateId);
+        if (updated == 0) {
+            throw new BusinessException(ResultCodeEnum.COUPON_STOCK_INSUFFICIENT);
+        }
 
         UserCoupon userCoupon = new UserCoupon();
         userCoupon.setUserId(userId);
