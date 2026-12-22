@@ -110,7 +110,9 @@
           </div>
           <div v-if="activeTab === 'spec'" class="tab-panel">
             <table class="spec-table">
-              <tr><td class="spec-label">分类</td><td>{{ product.categoryName || '未知' }}</td></tr>
+              <tbody>
+                <tr><td class="spec-label">分类</td><td>{{ product.categoryName || '未知' }}</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
