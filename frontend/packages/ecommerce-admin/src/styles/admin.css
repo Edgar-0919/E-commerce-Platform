@@ -1,0 +1,153 @@
+/* ============================================
+   管理后台专属样式
+   依赖 element-override.css 提供 Element Plus 基础覆盖
+   本文件仅包含 B 端特有的布局和组件样式
+   ============================================ */
+
+/* ===== 页面自然滚动模式（纯分页） ===== */
+html, body, #app {
+  margin: 0;
+}
+
+/* 允许页面整体自然滚动 */
+#app {
+  overflow-y: auto;
+}
+
+/* 主内容区允许自然滚动 */
+.el-main {
+  overflow: visible;
+}
+
+/* ===== 侧边栏菜单深度定制 ===== */
+.admin-sidebar {
+  background-color: #212529 !important;
+}
+
+.admin-sidebar .el-menu {
+  --el-menu-bg-color: #212529;
+  --el-menu-text-color: #8D9096;
+  --el-menu-hover-bg-color: rgba(201, 169, 110, 0.1);
+  --el-menu-active-color: #C9A96E;
+  border-right: none !important;
+  background-color: #212529 !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) #212529;
+}
+
+.admin-sidebar .el-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-sidebar .el-menu::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.admin-sidebar .el-menu::-webkit-scrollbar-track {
+  background-color: #212529;
+}
+
+.admin-sidebar .el-sub-menu {
+  background-color: #212529 !important;
+}
+
+.admin-sidebar .el-sub-menu .el-menu-item {
+  background-color: #212529 !important;
+}
+
+.admin-sidebar .el-menu-item:hover {
+  background-color: rgba(201, 169, 110, 0.12);
+  color: #C9A96E;
+}
+
+.admin-sidebar .el-menu-item.is-active {
+  background: linear-gradient(90deg, rgba(201, 169, 110, 0.18), transparent);
+  border-right: 3px solid #C9A96E;
+}
+
+.admin-sidebar .el-sub-menu__title:hover {
+  background-color: rgba(201, 169, 110, 0.08);
+  color: #C9A96E;
+}
+
+/* ===== 表格卡片统一样式 ===== */
+.admin-table-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-table-card .el-table {
+  --el-table-border-color: transparent;
+  --el-table-header-bg-color: var(--bg-hover);
+  --el-table-row-hover-bg-color: var(--bg-hover);
+}
+
+/* ===== 数据卡片样式 ===== */
+.stat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== 表单搜索区域 ===== */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-bar .el-input,
+.search-bar .el-select {
+  width: 200px;
+}
+
+/* ===== Dialog 表单适配 ===== */
+.dialog-form .el-form-item {
+  margin-bottom: var(--spacing-md);
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 1400px) {
+  .stat-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .search-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar .el-input,
+  .search-bar .el-select {
+    width: 100%;
+  }
+
+  .stat-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
